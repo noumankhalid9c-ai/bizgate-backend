@@ -20,6 +20,23 @@ function resolveUploadsDir() {
 const UPLOADS_DIR = resolveUploadsDir();
 const UPLOADS_ROOT = path.dirname(UPLOADS_DIR); // .../uploads
 
+function resolvePrivateReportsDir() {
+  const dir = process.env.PRIVATE_REPORTS_DIR
+    ? path.resolve(process.env.PRIVATE_REPORTS_DIR)
+    : path.resolve(__dirname, "../../private-reports");
+  fs.mkdirSync(dir, { recursive: true });
+  return dir;
+}
+
+const PRIVATE_REPORTS_DIR = resolvePrivateReportsDir();
+
+function safeReportPath(storedFilename) {
+  if (!storedFilename) return "";
+  const base = path.basename(String(storedFilename).trim());
+  if (!base) return "";
+  return path.join(PRIVATE_REPORTS_DIR, base);
+}
+
 function getPublicApiBase(req) {
   const fromEnv = (process.env.PUBLIC_API_URL || process.env.API_PUBLIC_URL || "")
     .trim()
@@ -91,13 +108,18 @@ function absoluteMediaUrl(src, req) {
   return base ? `${base}${pathname}` : pathname;
 }
 
-function withAbsoluteMedia(doc, req) {
+function withAbsoluteMedia(doc, req, { includeReportFile = false } = {}) {
   if (!doc) return doc;
   const item = typeof doc.toObject === "function" ? doc.toObject() : { ...doc };
   item.coverImage = absoluteMediaUrl(item.coverImage, req);
   item.gallery = (item.gallery || []).map((src) => absoluteMediaUrl(src, req));
   item.videos = (item.videos || []).map((src) => absoluteMediaUrl(src, req));
   item.icons = (item.icons || []).map((src) => absoluteMediaUrl(src, req));
+  item.hasReport = Boolean(item.reportFile);
+  item.reportName = item.reportName || "";
+  if (!includeReportFile) {
+    delete item.reportFile;
+  }
   return item;
 }
 
@@ -113,6 +135,8 @@ function listUploadedFiles() {
 module.exports = {
   UPLOADS_DIR,
   UPLOADS_ROOT,
+  PRIVATE_REPORTS_DIR,
+  safeReportPath,
   FRONTEND_PUBLIC_DIR: process.env.FRONTEND_PUBLIC_DIR || "",
   getPublicApiBase,
   publicUploadPath,

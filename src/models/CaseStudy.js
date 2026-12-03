@@ -45,6 +45,9 @@ const caseStudySchema = new mongoose.Schema(
     gallery: [{ type: String }],
     videos: [{ type: String }],
     icons: [{ type: String }],
+    // Stored filename inside PRIVATE_REPORTS_DIR (never served publicly without form submission)
+    reportFile: { type: String, default: "" },
+    reportName: { type: String, default: "" },
     order: { type: Number, default: 0 },
     isActive: { type: Boolean, default: true },
   },
