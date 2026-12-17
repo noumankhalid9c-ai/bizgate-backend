@@ -73,6 +73,7 @@ app.use("/api/case-studies", caseStudyRoutes);
 app.use("/api/insights", require("./src/routes/insights"));
 app.use("/api/blogs", require("./src/routes/insights"));
 app.use("/api/blog", require("./src/routes/insights"));
+app.use("/api/services", require("./src/routes/services"));
 app.use("/api/inquiries", require("./src/routes/inquiries"));
 
 app.use((err, _req, res, next) => {
