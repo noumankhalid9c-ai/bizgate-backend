@@ -15,6 +15,7 @@ const {
 } = require("./src/config/paths");
 
 const app = express();
+app.set("etag", false);
 const PORT = process.env.PORT || 5000;
 
 app.use(
